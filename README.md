@@ -79,7 +79,7 @@ pnpm zip               # 生产构建并生成与版本号一致的 ZIP
 
 技术栈：TypeScript、Vite、CRXJS、IndexedDB、Vitest、jsdom。
 
-GitHub Actions 在每次推送和 Pull Request 中运行完整回归测试及生产打包。当前版本有 152 项自动化测试。
+GitHub Actions 在每次推送到 main 和 Pull Request 中运行完整回归测试及生产打包。当前版本有 152 项自动化测试。
 
 ## 许可证
 
