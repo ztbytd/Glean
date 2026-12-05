@@ -44,26 +44,46 @@ export const FLOATING_BUTTON_CSS = `
   right: 32px;
   width: 48px;
   height: 48px;
+  box-sizing: border-box;
   border-radius: 50%;
-  background: linear-gradient(135deg, #8b5cf6, #6d28d9);
-  color: #fff;
-  font-size: 20px;
-  font-weight: bold;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  border: none;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  padding: 0;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
   z-index: 2147483646;
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition: transform 0.16s, box-shadow 0.16s, background 0.16s;
   user-select: none;
 }
 
 .glean-fab:hover {
-  transform: scale(1.08);
-  box-shadow: 0 6px 16px rgba(139, 92, 246, 0.5);
+  transform: translateY(-1px);
+  background: #f8fafc;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
+}
+
+.glean-fab-icon {
+  width: 40px;
+  height: 40px;
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  .glean-fab {
+    background: #25252b;
+    border-color: rgba(255, 255, 255, 0.14);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  }
+
+  .glean-fab:hover {
+    background: #303037;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  }
 }
 
 .glean-control-bar {

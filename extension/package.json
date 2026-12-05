@@ -1,6 +1,6 @@
 {
   "name": "glean-translate",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Glean — AI 驱动的网页翻译与生词本 Chrome 插件",
   "private": true,
   "type": "module",
@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:integration": "vitest run tests/integration",
-    "zip": "pnpm build && node scripts/zip.mjs"
+    "zip": "pnpm build && node scripts/zip.mjs",
+    "icons": "node scripts/gen-icons.mjs"
   },
   "devDependencies": {
     "@crxjs/vite-plugin": "^2.0.0-beta.28",
@@ -19,6 +20,7 @@
     "archiver": "^7.0.1",
     "esbuild": "^0.27.3",
     "jsdom": "^28.1.0",
+    "sharp": "0.35.6",
     "typescript": "^5.7.0",
     "vite": "^5.4.0",
     "vitest": "^2.1.0"

@@ -1,6 +1,7 @@
 import { PageTranslator } from './PageTranslator';
 import { FLOATING_BUTTON_CSS } from './styles';
 import type { QueueState } from './TranslationQueue';
+import { GLEAN_ICON_DATA_URL } from '@shared/brand';
 
 type UIState = 'idle' | 'running' | 'paused' | 'done';
 
@@ -45,8 +46,16 @@ export class FloatingButton {
     // FAB button
     this.fabBtn = document.createElement('button');
     this.fabBtn.className = 'glean-fab';
-    this.fabBtn.textContent = 'G';
+    const icon = document.createElement('img');
+    icon.className = 'glean-fab-icon';
+    icon.src = GLEAN_ICON_DATA_URL;
+    icon.width = 40;
+    icon.height = 40;
+    icon.alt = '';
+    icon.draggable = false;
+    this.fabBtn.appendChild(icon);
     this.fabBtn.title = '沉浸式翻译';
+    this.fabBtn.setAttribute('aria-label', '沉浸式翻译');
     this.fabBtn.addEventListener('click', () => this.startTranslation());
     this.shadow.appendChild(this.fabBtn);
 

@@ -10,7 +10,7 @@ const pkg=JSON.parse(await readFile(join(root,'package.json'),'utf8'));
 const manifest=JSON.parse(await readFile(join(dist,'manifest.json'),'utf8'));
 if(pkg.version!==manifest.version)throw new Error('构建版本与项目版本不一致，请先构建。');
 const targets=[manifest.background?.service_worker,manifest.options_ui?.page,
-  ...Object.values(manifest.icons||{}),...(manifest.content_scripts||[]).flatMap(item=>[...(item.js||[]),...(item.css||[])])].filter(Boolean);
+  ...Object.values(manifest.icons||{}),...Object.values(manifest.action?.default_icon||{}),...(manifest.content_scripts||[]).flatMap(item=>[...(item.js||[]),...(item.css||[])])].filter(Boolean);
 for(const target of targets){
   const full=resolve(dist,target),inside=relative(dist,full);
   if(inside.startsWith('..')||inside.includes(':')||!(await stat(full)).isFile())throw new Error('构建文件缺失或路径错误：'+target);

@@ -1,12 +1,14 @@
+<img src="extension/src/assets/icons/icon-128.png" width="64" height="64" alt="Glean" />
+
 # Glean 翻译
 
-Glean 是一个 Chrome Manifest V3 扩展，将网页翻译、词义解读和生词复习放在一起。当前版本为 **1.0.1**。
+Glean 是一个 Chrome Manifest V3 扩展，将网页翻译、词义解读和生词复习放在一起。当前版本为 **1.0.2**。
 
 ## 安装与更新
 
 [下载最新版扩展](https://github.com/ztbytd/Glean/releases/latest) · [查看版本记录](https://github.com/ztbytd/Glean/releases)
 
-1. 解压 `glean-translate-v1.0.1.zip` 到固定目录。
+1. 解压 `glean-translate-v1.0.2.zip` 到固定目录。
 2. 打开 `chrome://extensions`，开启「开发者模式」。
 3. 点击「加载已解压的扩展程序」，选择包含 `manifest.json` 的解压目录。
 4. 点击扩展图标打开设置，添加并测试 AI 接口。
@@ -65,6 +67,7 @@ pnpm build
 构建结果位于 `extension/dist`，在扩展管理页加载该目录即可。
 
 ```powershell
+pnpm icons             # 从透明主图重新导出图标
 pnpm dev               # 开发构建与热更新
 pnpm test              # 全部单元、DOM 与集成回归
 pnpm test:integration  # 跨模块翻译与错误恢复流程

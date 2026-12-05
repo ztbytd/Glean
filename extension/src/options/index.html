@@ -63,10 +63,8 @@
       margin-bottom: 28px;
     }
     .sidebar-logo-icon {
-      width: 32px; height: 32px; border-radius: 8px;
-      background: linear-gradient(135deg, #6366f1, #8b5cf6);
-      display: flex; align-items: center; justify-content: center;
-      color: #fff; font-size: 16px; font-weight: 700;
+      width: 32px; height: 32px;
+      display: block; flex-shrink: 0; object-fit: contain;
     }
     .sidebar-logo-text { font-size: 16px; font-weight: 700; }
     .nav-item {
@@ -218,7 +216,6 @@
         padding: 12px; border-right: 0; border-bottom: 1px solid var(--border);
       }
       .sidebar-logo { flex-basis: 100%; padding: 0 4px; margin-bottom: 6px; gap: 8px; }
-      .sidebar-logo-icon { width: 26px; height: 26px; font-size: 14px; }
       .sidebar-logo-text { font-size: 14px; }
       .nav-item { width: auto; flex: 1 1 auto; padding: 8px; text-align: center; white-space: nowrap; border-radius: 6px; }
       .main { padding: 20px 12px; }
@@ -250,7 +247,7 @@
   <div class="app">
     <nav class="sidebar">
       <div class="sidebar-logo">
-        <div class="sidebar-logo-icon">G</div>
+        <img class="sidebar-logo-icon" src="../assets/icons/icon-128.png" width="32" height="32" alt="" draggable="false" />
         <span class="sidebar-logo-text">Glean</span>
       </div>
       <button class="nav-item active" data-page="ai">AI 接口</button>

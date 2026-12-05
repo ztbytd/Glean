@@ -1,6 +1,7 @@
 import type { TranslationResult, StreamMessage, ThemeMode } from '@shared/types';
 import { MessageType, STREAM_PORT_NAME } from '@shared/types';
 import { MAX_TEXT_LENGTH } from '@shared/constants';
+import { GLEAN_ICON_DATA_URL } from '@shared/brand';
 import { renderPanel, renderStreamingText } from './TabTranslate';
 import popupCSS from '../styles/popup.css?inline';
 
@@ -51,7 +52,7 @@ export class Popup {
     this.container.className = 'glean-popup';
     this.container.innerHTML = `
       <div class="glean-header">
-        <div class="glean-header-left"><div class="glean-logo">G</div><span class="glean-title">Glean 翻译</span></div>
+        <div class="glean-header-left"><img class="glean-logo" src="${GLEAN_ICON_DATA_URL}" width="24" height="24" alt="" draggable="false" /><span class="glean-title">Glean 翻译</span></div>
         <div class="glean-header-actions">
           <button class="glean-btn-retry" data-action="retry" title="重新翻译（跳过缓存）" disabled>重新翻译</button>
           <button class="glean-btn-icon" data-action="bookmark" aria-label="收藏到生词本" title="收藏到生词本" disabled>&#9734;</button>

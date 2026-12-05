@@ -32,6 +32,8 @@ jobs:
           run_install: false
       - name: Install locked dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Generate extension icons
+        run: pnpm icons
       - name: Run regression tests
         run: pnpm test
       - name: Build extension ZIP
