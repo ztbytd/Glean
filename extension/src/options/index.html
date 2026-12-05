@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Glean 翻译 - 设置</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #f8f9fc;
+      --card-bg: #ffffff;
+      --text: #1a1a2e;
+      --text-secondary: #6b7280;
+      --border: #e5e7eb;
+      --primary: #6366f1;
+      --primary-light: #eef2ff;
+      --danger: #ef4444;
+      --danger-light: #fef2f2;
+      --success: #10b981;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]):not([data-theme="dark"]) {
+        --bg: #0f0f1a;
+        --card-bg: #1e1e2e;
+        --text: #e5e7eb;
+        --text-secondary: #9ca3af;
+        --border: #2e2e42;
+        --primary-light: #312e81;
+        --danger-light: #371520;
+        --shadow: 0 1px 3px rgba(0,0,0,0.3);
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #0f0f1a; --card-bg: #1e1e2e; --text: #e5e7eb; --text-secondary: #9ca3af;
+      --border: #2e2e42; --primary-light: #312e81; --danger-light: #371520;
+      --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .app {
+      display: flex;
+      min-height: 100vh;
+    }
+    /* Sidebar */
+    .sidebar {
+      width: 220px;
+      background: var(--card-bg);
+      border-right: 1px solid var(--border);
+      padding: 24px 0;
+      flex-shrink: 0;
+    }
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 20px;
+      margin-bottom: 28px;
+    }
+    .sidebar-logo-icon {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 16px; font-weight: 700;
+    }
+    .sidebar-logo-text { font-size: 16px; font-weight: 700; }
+    .nav-item {
+      display: block; width: 100%;
+      padding: 10px 20px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      background: none; border: none;
+      cursor: pointer; text-align: left;
+      transition: all 0.15s;
+    }
+    .nav-item:hover { color: var(--text); background: var(--primary-light); }
+    .nav-item.active { color: var(--primary); background: var(--primary-light); font-weight: 600; }
+    /* Main */
+    .main {
+      flex: 1;
+      min-width: 0;
+      padding: 32px 40px;
+    }
+    .page-title {
+      font-size: 22px; font-weight: 700;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .card-title {
+      font-size: 15px; font-weight: 600;
+      margin-bottom: 16px;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-label {
+      display: block;
+      font-size: 13px; font-weight: 500;
+      margin-bottom: 6px;
+      color: var(--text-secondary);
+    }
+    .form-input, .form-select {
+      width: 100%;
+      padding: 8px 12px;
+      font-size: 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .form-input:focus, .form-select:focus {
+      border-color: var(--primary);
+    }
+    .form-row {
+      display: flex; gap: 12px;
+    }
+    .form-row > * { flex: 1; }
+    .btn {
+      padding: 8px 16px; font-size: 13px; font-weight: 500;
+      border: none; border-radius: 8px; cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-secondary { background: var(--primary-light); color: var(--primary); }
+    .btn-danger { background: var(--danger-light); color: var(--danger); }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+    .btn-group { display: flex; gap: 8px; margin-top: 12px; }
+    /* Provider Card */
+    .provider-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .provider-info { flex: 1; }
+    .provider-name { font-weight: 600; font-size: 14px; }
+    .provider-url { font-size: 12px; color: var(--text-secondary); }
+    .provider-badge {
+      font-size: 11px; padding: 2px 8px;
+      border-radius: 4px; background: var(--primary-light); color: var(--primary);
+    }
+    /* Word list */
+    .word-row {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 16px;
+      padding: 12px 0; border-bottom: 1px solid var(--border);
+    }
+    .word-row:last-child { border-bottom: none; }
+    .word-info { flex: 1; min-width: 0; }
+    .word-text { font-weight: 500; word-break: break-word; }
+    .word-translation { color: var(--text-secondary); font-size: 13px; word-break: break-word; }
+    .word-actions { flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding-top: 2px; }
+    /* Toggle */
+    .toggle {
+      position: relative; width: 40px; height: 22px;
+      border: none; flex-shrink: 0;
+      background: var(--border); border-radius: 11px;
+      cursor: pointer; transition: background 0.2s;
+    }
+    .toggle.active { background: var(--primary); }
+    .toggle::after {
+      content: ''; position: absolute;
+      width: 18px; height: 18px; border-radius: 50%;
+      background: #fff; top: 2px; left: 2px;
+      transition: transform 0.2s;
+    }
+    .toggle.active::after { transform: translateX(18px); }
+    /* Connection test result */
+    .test-result {
+      font-size: 12px; padding: 6px 10px;
+      border-radius: 6px; margin-top: 8px;
+    }
+    .test-result.success { background: #ecfdf5; color: #059669; }
+    .test-result.error { background: var(--danger-light); color: var(--danger); }
+    .page-error { margin-bottom: 12px; padding: 8px 12px; border-radius: 8px; background: var(--danger-light); color: var(--danger); font-size: 13px; }
+    .btn:disabled { opacity: 0.6; cursor: wait; }
+    /* Search */
+    .search-input {
+      width: 100%; padding: 8px 12px 8px 32px;
+      font-size: 14px; border: 1px solid var(--border);
+      border-radius: 8px; background: var(--bg); color: var(--text);
+      outline: none; margin-bottom: 16px;
+    }
+    /* Stats */
+    .stat-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+    }
+    .stat-card {
+      text-align: center; padding: 16px;
+      background: var(--bg); border-radius: 8px;
+    }
+    .stat-value { font-size: 28px; font-weight: 700; color: var(--primary); }
+    .stat-label { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+    /* Hidden pages */
+    .page { display: none; }
+    .page.active { display: block; }
+    @media (max-width: 640px) {
+      .app { flex-direction: column; }
+      .sidebar {
+        width: auto; display: flex; flex-wrap: wrap; gap: 4px;
+        padding: 12px; border-right: 0; border-bottom: 1px solid var(--border);
+      }
+      .sidebar-logo { flex-basis: 100%; padding: 0 4px; margin-bottom: 6px; gap: 8px; }
+      .sidebar-logo-icon { width: 26px; height: 26px; font-size: 14px; }
+      .sidebar-logo-text { font-size: 14px; }
+      .nav-item { width: auto; flex: 1 1 auto; padding: 8px; text-align: center; white-space: nowrap; border-radius: 6px; }
+      .main { padding: 20px 12px; }
+      .page, .card, .form-group, .form-input, .form-select { min-width: 0; }
+      .page-title { font-size: 20px; margin-bottom: 16px; }
+      .card { padding: 16px 12px; margin-bottom: 16px; }
+      .form-row { flex-direction: column; gap: 0; }
+      .form-row > * { min-width: 0; }
+      .btn-group { flex-wrap: wrap; }
+      .wordbook-toolbar { flex-wrap: wrap; gap: 12px; }
+      .wordbook-toolbar .search-input { flex: 1 1 100% !important; max-width: none !important; min-width: 0; }
+      .wordbook-toolbar .btn-group { width: 100%; min-width: 0; }
+      .provider-card { flex-wrap: wrap; gap: 12px; padding: 12px; }
+      .provider-info { flex-basis: 100%; min-width: 0; }
+      .provider-name, .provider-url, .page-error, #test-result { overflow-wrap: anywhere; }
+      .provider-card > :last-child { flex-wrap: wrap; max-width: 100%; min-width: 0; }
+      .word-row { gap: 8px; flex-wrap: wrap; }
+      .word-actions { flex-wrap: wrap; max-width: 100%; margin-left: auto; }
+      .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .stat-card { min-width: 0; padding: 12px 8px; }
+      .stat-value { font-size: 24px; overflow-wrap: anywhere; }
+      #review-panel .review-summary-card { padding: 24px 12px !important; }
+      .review-summary-stats, .review-summary-actions { flex-wrap: wrap; }
+      #review-panel .review-summary-actions .btn { min-width: 0 !important; flex: 1 1 auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <nav class="sidebar">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-icon">G</div>
+        <span class="sidebar-logo-text">Glean</span>
+      </div>
+      <button class="nav-item active" data-page="ai">AI 接口</button>
+      <button class="nav-item" data-page="translate">翻译设置</button>
+      <button class="nav-item" data-page="appear">外观</button>
+      <button class="nav-item" data-page="wordbook">生词本</button>
+      <button class="nav-item" data-page="stats">统计</button>
+    </nav>
+    <main class="main">
+      <!-- AI Config -->
+      <div class="page active" id="page-ai"></div>
+      <!-- Translate -->
+      <div class="page" id="page-translate"></div>
+      <!-- Appearance -->
+      <div class="page" id="page-appear"></div>
+      <!-- Wordbook -->
+      <div class="page" id="page-wordbook"></div>
+      <!-- Stats -->
+      <div class="page" id="page-stats"></div>
+    </main>
+  </div>
+  <script type="module" src="./index.ts"></script>
+</body>
+</html>
