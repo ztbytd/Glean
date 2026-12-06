@@ -2,8 +2,14 @@ import { PageTranslator } from './PageTranslator';
 import { FLOATING_BUTTON_CSS } from './styles';
 import type { QueueState } from './TranslationQueue';
 import { GLEAN_ICON_DATA_URL } from '@shared/brand';
+import { sendMessage } from '@shared/messages';
+import { MessageType, type UserConfig, type FloatingButtonPosition } from '@shared/types';
 
 type UIState = 'idle' | 'running' | 'paused' | 'done';
+type DragState = {
+  id: number; x: number; y: number; left: number; top: number;
+  moved: boolean; original: FloatingButtonPosition | null; handle: HTMLElement;
+};
 
 export class FloatingButton {
   private shadow: ShadowRoot;
@@ -12,6 +18,18 @@ export class FloatingButton {
   private targetLang: string;
   private uiState: UIState = 'idle';
   private activeTargetLang: string;
+  private widget!: HTMLDivElement;
+  private hideBtn!: HTMLButtonElement;
+  private statusEl!: HTMLDivElement;
+  private enabled = true;
+  private position: FloatingButtonPosition | null = null;
+  private queuedPosition: FloatingButtonPosition | null | undefined;
+  private queuedVisibility: boolean | undefined;
+  private drag: DragState | null = null;
+  private savingPosition = false;
+  private hiding = false;
+  private suppressClick = false;
+  private clickTimer: ReturnType<typeof setTimeout> | undefined;
 
   // DOM elements
   private fabBtn!: HTMLButtonElement;
@@ -31,6 +49,143 @@ export class FloatingButton {
 
     this.buildDOM();
     this.renderState();
+    const resize = () => { this.cancelDrag(); this.positionWidget(); };
+    window.addEventListener('resize', resize);
+    window.visualViewport?.addEventListener('resize', resize);
+    window.addEventListener('blur', () => this.cancelDrag());
+  }
+
+  setConfig(config: Pick<UserConfig, 'showFloatingButton' | 'floatingButtonPosition'>): void {
+    const enabled = typeof config.showFloatingButton === 'boolean' ? config.showFloatingButton : true;
+    const value = config.floatingButtonPosition;
+    const position = value && Number.isFinite(value.x) && Number.isFinite(value.y) &&
+      value.x >= 0 && value.x <= 1 && value.y >= 0 && value.y <= 1 ? { x: value.x, y: value.y } : null;
+    if (this.hiding) this.queuedVisibility = enabled;
+    this.enabled = enabled;
+    if (this.drag || this.savingPosition) this.queuedPosition = position;
+    else this.position = position;
+    if (!enabled) this.cancelDrag();
+    this.renderState();
+  }
+
+  private bounds() {
+    const width = Math.max(1, window.innerWidth), height = Math.max(1, window.innerHeight);
+    const rect = this.widget.getBoundingClientRect();
+    const margin = Math.min(8, width / 2, height / 2);
+    const widgetWidth = Math.min(rect.width || (this.uiState === 'idle' ? 48 : 300), width - margin * 2);
+    const widgetHeight = Math.min(rect.height || 48, height - margin * 2);
+    return { margin, width, height, widgetWidth, widgetHeight,
+      maxLeft: Math.max(margin, width - widgetWidth - margin),
+      maxTop: Math.max(margin, height - widgetHeight - margin) };
+  }
+
+  private place(left: number, top: number): void {
+    const bounds = this.bounds();
+    const x = Math.max(bounds.margin, Math.min(left, bounds.maxLeft));
+    const y = Math.max(bounds.margin, Math.min(top, bounds.maxTop));
+    Object.assign(this.widget.style, { left: `${x}px`, top: `${y}px`, right: 'auto', bottom: 'auto' });
+    Object.assign(this.statusEl.style, {
+      left: x < bounds.width / 2 ? '0' : 'auto', right: x < bounds.width / 2 ? 'auto' : '0',
+      top: y < 64 ? 'calc(100% + 8px)' : 'auto', bottom: y < 64 ? 'auto' : 'calc(100% + 8px)',
+    });
+  }
+
+  private positionWidget(): void {
+    if (this.drag?.moved) return;
+    const b = this.bounds();
+    this.place(this.position ? b.margin + this.position.x * (b.maxLeft - b.margin) : b.width - b.widgetWidth - 32,
+      this.position ? b.margin + this.position.y * (b.maxTop - b.margin) : b.height - b.widgetHeight - 32);
+  }
+
+  private beginDrag(event: PointerEvent): void {
+    if (event.button !== 0 || event.isPrimary === false || this.drag || this.savingPosition || !this.enabled) return;
+    const rect = this.widget.getBoundingClientRect();
+    const handle = event.currentTarget as HTMLElement;
+    this.drag = { id: event.pointerId, x: event.clientX, y: event.clientY,
+      left: parseFloat(this.widget.style.left) || rect.left, top: parseFloat(this.widget.style.top) || rect.top,
+      moved: false, original: this.position && { ...this.position }, handle };
+    try { handle.setPointerCapture?.(event.pointerId); } catch { /* Pointer may already have ended. */ }
+    window.addEventListener('pointermove', this.moveDrag, true);
+    window.addEventListener('pointerup', this.endDrag, true);
+    window.addEventListener('pointercancel', this.cancelPointer, true);
+  }
+
+  private moveDrag = (event: PointerEvent): void => {
+    const drag = this.drag;
+    if (!drag || drag.id !== event.pointerId) return;
+    const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+    if (!drag.moved && Math.hypot(dx, dy) < 5) return;
+    drag.moved = true;
+    event.preventDefault(); event.stopPropagation();
+    this.widget.classList.add('is-dragging');
+    this.place(drag.left + dx, drag.top + dy);
+  };
+
+  private detachDrag(): DragState | null {
+    const drag = this.drag; this.drag = null;
+    window.removeEventListener('pointermove', this.moveDrag, true);
+    window.removeEventListener('pointerup', this.endDrag, true);
+    window.removeEventListener('pointercancel', this.cancelPointer, true);
+    this.widget.classList.remove('is-dragging');
+    if (drag) try { drag.handle.releasePointerCapture?.(drag.id); } catch { /* Capture may already be released. */ }
+    return drag;
+  }
+
+  private preventDragClick(): void {
+    this.suppressClick = true;
+    clearTimeout(this.clickTimer);
+    this.clickTimer = setTimeout(() => { this.suppressClick = false; }, 0);
+  }
+
+  private endDrag = (event: PointerEvent): void => {
+    if (!this.drag || event.pointerId !== this.drag.id) return;
+    const drag = this.detachDrag()!;
+    if (!drag.moved) {
+      if (this.queuedPosition !== undefined) { this.position = this.queuedPosition; this.queuedPosition = undefined; this.positionWidget(); }
+      return;
+    }
+    this.preventDragClick();
+    const b = this.bounds();
+    const left = parseFloat(this.widget.style.left), top = parseFloat(this.widget.style.top);
+    const position = { x: b.maxLeft === b.margin ? 0 : (left - b.margin) / (b.maxLeft - b.margin),
+      y: b.maxTop === b.margin ? 0 : (top - b.margin) / (b.maxTop - b.margin) };
+    void this.savePosition(position, drag.original);
+  };
+
+  private cancelPointer = (event: PointerEvent): void => {
+    if (this.drag?.id === event.pointerId) this.cancelDrag();
+  };
+
+  private cancelDrag(): void {
+    const drag = this.detachDrag();
+    if (!drag) return;
+    if (drag.moved) this.preventDragClick();
+    this.position = this.queuedPosition !== undefined ? this.queuedPosition : drag.original;
+    this.queuedPosition = undefined;
+    this.positionWidget();
+  }
+
+  private async savePosition(position: FloatingButtonPosition, previous: FloatingButtonPosition | null): Promise<void> {
+    this.position = position; this.savingPosition = true; this.queuedPosition = undefined; this.statusEl.hidden = true;
+    try {
+      await sendMessage(MessageType.SET_CONFIG, { floatingButtonPosition: position });
+      if (this.queuedPosition !== undefined) this.position = this.queuedPosition;
+    } catch {
+      this.position = this.queuedPosition !== undefined ? this.queuedPosition : previous;
+      this.statusEl.textContent = '位置保存失败，请重试'; this.statusEl.hidden = false;
+    } finally { this.savingPosition = false; this.queuedPosition = undefined; this.positionWidget(); }
+  }
+
+  private async hide(): Promise<void> {
+    if (this.hiding) return;
+    this.hiding = true; this.hideBtn.disabled = true; this.queuedVisibility = undefined; this.statusEl.hidden = true;
+    try {
+      await sendMessage(MessageType.SET_CONFIG, { showFloatingButton: false });
+      this.enabled = this.queuedVisibility ?? false;
+      this.cancelDrag(); this.renderState();
+    } catch {
+      this.statusEl.textContent = '隐藏失败，请重试'; this.statusEl.hidden = false;
+    } finally { this.hiding = false; this.hideBtn.disabled = false; this.queuedVisibility = undefined; }
   }
 
   setTargetLang(lang: string): void {
@@ -42,6 +197,14 @@ export class FloatingButton {
     const style = document.createElement('style');
     style.textContent = FLOATING_BUTTON_CSS;
     this.shadow.appendChild(style);
+    this.widget = document.createElement('div');
+    this.widget.className = 'glean-floating-widget';
+    this.shadow.appendChild(this.widget);
+    this.statusEl = document.createElement('div');
+    this.statusEl.className = 'glean-floating-status';
+    this.statusEl.setAttribute('role', 'status');
+    this.statusEl.hidden = true;
+    this.widget.appendChild(this.statusEl);
 
     // FAB button
     this.fabBtn = document.createElement('button');
@@ -56,13 +219,38 @@ export class FloatingButton {
     this.fabBtn.appendChild(icon);
     this.fabBtn.title = '沉浸式翻译';
     this.fabBtn.setAttribute('aria-label', '沉浸式翻译');
-    this.fabBtn.addEventListener('click', () => this.startTranslation());
-    this.shadow.appendChild(this.fabBtn);
+    this.fabBtn.addEventListener('pointerdown', event => this.beginDrag(event));
+    this.fabBtn.addEventListener('lostpointercapture', () => this.cancelDrag());
+    this.fabBtn.addEventListener('click', event => {
+      if (this.suppressClick) { event.preventDefault(); event.stopPropagation(); this.suppressClick = false; return; }
+      void this.startTranslation();
+    });
+    this.widget.appendChild(this.fabBtn);
+    this.hideBtn = document.createElement('button');
+    this.hideBtn.type = 'button'; this.hideBtn.className = 'glean-fab-hide';
+    this.hideBtn.textContent = '×'; this.hideBtn.title = '隐藏悬浮图标';
+    this.hideBtn.setAttribute('aria-label', '隐藏悬浮图标');
+    this.hideBtn.addEventListener('click', () => { void this.hide(); });
+    this.widget.appendChild(this.hideBtn);
 
     // Control bar (hidden initially)
     this.controlBar = document.createElement('div');
     this.controlBar.className = 'glean-control-bar';
     this.controlBar.style.display = 'none';
+    const dragHandle = document.createElement('button');
+    dragHandle.type = 'button'; dragHandle.className = 'glean-drag-handle'; dragHandle.textContent = '⠿';
+    dragHandle.title = '拖动'; dragHandle.setAttribute('aria-label', '拖动翻译控制条');
+    dragHandle.addEventListener('pointerdown', event => this.beginDrag(event));
+    dragHandle.addEventListener('lostpointercapture', () => this.cancelDrag());
+    dragHandle.addEventListener('keydown', event => {
+      const offset = { ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, -16], ArrowDown: [0, 16] }[event.key];
+      if (!offset || this.savingPosition) return;
+      event.preventDefault(); const previous = this.position;
+      this.place(parseFloat(this.widget.style.left) + offset[0], parseFloat(this.widget.style.top) + offset[1]);
+      const b = this.bounds();
+      void this.savePosition({ x: b.maxLeft === b.margin ? 0 : (parseFloat(this.widget.style.left) - b.margin) / (b.maxLeft - b.margin),
+        y: b.maxTop === b.margin ? 0 : (parseFloat(this.widget.style.top) - b.margin) / (b.maxTop - b.margin) }, previous);
+    });
 
     this.progressText = document.createElement('span');
     this.progressText.className = 'glean-progress-text';
@@ -84,11 +272,12 @@ export class FloatingButton {
     this.closeBtn.title = '关闭';
     this.closeBtn.addEventListener('click', () => this.stopTranslation());
 
+    this.controlBar.appendChild(dragHandle);
     this.controlBar.appendChild(this.progressText);
     this.controlBar.appendChild(progressBarBg);
     this.controlBar.appendChild(this.actionBtn);
     this.controlBar.appendChild(this.closeBtn);
-    this.shadow.appendChild(this.controlBar);
+    this.widget.appendChild(this.controlBar);
   }
 
   private async startTranslation(): Promise<void> {
@@ -151,9 +340,12 @@ export class FloatingButton {
       this.progressText.textContent = `${label} ${succeeded}/${total}${failed ? ` · 失败 ${failed}` : ''}`;
     }
     if (this.uiState === 'done') this.actionBtn.style.display = failed ? '' : 'none';
+    this.positionWidget();
   }
 
   private renderState(): void {
+    this.widget.style.display = this.enabled ? 'flex' : 'none';
+    this.hideBtn.hidden = this.uiState !== 'idle';
     switch (this.uiState) {
       case 'idle':
         this.fabBtn.style.display = 'flex';

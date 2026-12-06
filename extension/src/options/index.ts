@@ -52,9 +52,11 @@ async function renderPage(page: string) {
       case 'translate':
         renderTranslate(container, currentConfig, saveConfig);
         break;
-      case 'appear':
-        renderAppear(container, currentConfig, saveConfig);
+      case 'appear': {
+        const cleanup = renderAppear(container, currentConfig, saveConfig);
+        if (version === renderVersion) disposePage = cleanup; else cleanup();
         break;
+      }
       case 'wordbook': {
         const cleanup = renderWordbook(container);
         if (version === renderVersion) disposePage = cleanup; else cleanup();

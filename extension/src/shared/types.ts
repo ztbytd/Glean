@@ -72,6 +72,11 @@ export type WordbookExportFormat = 'anki' | 'csv' | 'json';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 
+export interface FloatingButtonPosition {
+  x: number;
+  y: number;
+}
+
 export interface UserConfig {
   // AI Providers
   providers: AIProvider[];
@@ -82,6 +87,8 @@ export interface UserConfig {
   // 外观
   theme: ThemeMode;
   enableAnimation: boolean;
+  showFloatingButton: boolean;
+  floatingButtonPosition: FloatingButtonPosition | null;
   // 缓存
   enableCache: boolean;
   cacheTTLHours: number;

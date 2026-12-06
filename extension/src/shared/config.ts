@@ -34,8 +34,13 @@ function validateConfig(value: UserConfig): UserConfig {
   if (!['system', 'light', 'dark'].includes(value.theme)) throw new Error('主题无效');
   if (!Number.isInteger(value.cacheTTLHours) || value.cacheTTLHours < 1 || value.cacheTTLHours > 720) throw new Error('缓存有效期应为 1–720 小时的整数');
   if (!Number.isInteger(value.maxTextLength) || value.maxTextLength < 1 || value.maxTextLength > MAX_TEXT_LENGTH) throw new Error(`文字长度应为 1–${MAX_TEXT_LENGTH} 的整数`);
-  for (const key of ['enableAnimation', 'enableCache'] as const) if (typeof value[key] !== 'boolean') throw new Error('开关配置格式无效');
-  return { ...value, providers };
+  for (const key of ['enableAnimation', 'enableCache', 'showFloatingButton'] as const) if (typeof value[key] !== 'boolean') throw new Error('开关配置格式无效');
+  const position = value.floatingButtonPosition;
+  if (position !== null && (!isRecord(position) || typeof position.x !== 'number' || typeof position.y !== 'number' ||
+      !Number.isFinite(position.x) || !Number.isFinite(position.y) || position.x < 0 || position.x > 1 || position.y < 0 || position.y > 1)) {
+    throw new Error('悬浮图标位置应为 0–1 之间的坐标');
+  }
+  return { ...value, providers, floatingButtonPosition: position === null ? null : { x: position.x, y: position.y } };
 }
 
 export async function getConfig(): Promise<UserConfig> {
@@ -53,7 +58,7 @@ export async function getConfig(): Promise<UserConfig> {
   }
   config.activeProviderId = typeof stored.activeProviderId === 'string' && config.providers.some(p => p.id === stored.activeProviderId)
     ? stored.activeProviderId : config.providers[0]?.id ?? '';
-  for (const key of ['targetLang', 'maxTextLength', 'theme', 'enableAnimation', 'enableCache', 'cacheTTLHours'] as const) {
+  for (const key of ['targetLang', 'maxTextLength', 'theme', 'enableAnimation', 'showFloatingButton', 'floatingButtonPosition', 'enableCache', 'cacheTTLHours'] as const) {
     if (!(key in stored)) continue;
     try { Object.assign(config, validateConfig({ ...config, [key]: stored[key] } as UserConfig)); } catch { /* retain the valid default */ }
   }

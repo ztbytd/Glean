@@ -31,6 +31,10 @@ async function loadConfig() {
       } else {
         floatingButton.setTargetLang(response.data.targetLang);
       }
+      floatingButton.setConfig({
+        showFloatingButton: response.data.showFloatingButton,
+        floatingButtonPosition: response.data.floatingButtonPosition,
+      });
     }
   } catch {
     // Extension context may be invalidated, silently ignore

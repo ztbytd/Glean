@@ -2,13 +2,13 @@
 
 # Glean 翻译
 
-Glean 是一个 Chrome Manifest V3 扩展，将网页翻译、词义解读和生词复习放在一起。当前版本为 **1.0.2**。
+Glean 是一个 Chrome Manifest V3 扩展，将网页翻译、词义解读和生词复习放在一起。当前版本为 **1.0.3**。
 
 ## 安装与更新
 
 [下载最新版扩展](https://github.com/ztbytd/Glean/releases/latest) · [查看版本记录](https://github.com/ztbytd/Glean/releases)
 
-1. 解压 `glean-translate-v1.0.2.zip` 到固定目录。
+1. 解压 `glean-translate-v1.0.3.zip` 到固定目录。
 2. 打开 `chrome://extensions`，开启「开发者模式」。
 3. 点击「加载已解压的扩展程序」，选择包含 `manifest.json` 的解压目录。
 4. 点击扩展图标打开设置，添加并测试 AI 接口。
@@ -39,6 +39,14 @@ Glean 是一个 Chrome Manifest V3 扩展，将网页翻译、词义解读和生
 - **快捷键**：`Alt+G` 打开 Glean 设置；`Esc` 关闭选词翻译弹窗。
 
 译文缓存区分上下文、目标语言、翻译模式、接口与模型，并保留原文大小写。升级时会清理旧格式缓存，生词与复习记录保留。
+
+## 悬浮图标的位置与显示
+
+按住网页上的 G 图标拖动，松开后保存位置。翻译控制条可拖动左侧手柄，窗口缩小时会留在屏幕内。
+
+鼠标移到图标上，点击右上角的 × 隐藏。重新显示时，点击浏览器工具栏 Glean 图标，进入「外观」并打开「显示网页悬浮图标」；同一行的「重置位置」可恢复到右下角。设置会同步到已打开的网页。
+
+隐藏悬浮图标会保留当前双语内容，选词右键翻译仍可使用。
 
 ## 生词与复习
 
@@ -82,7 +90,7 @@ pnpm zip               # 生产构建并生成与版本号一致的 ZIP
 
 技术栈：TypeScript、Vite、CRXJS、IndexedDB、Vitest、jsdom。
 
-GitHub Actions 在每次推送到 main 和 Pull Request 中运行完整回归测试及生产打包。当前版本有 152 项自动化测试。
+GitHub Actions 在每次推送到 main 和 Pull Request 中运行完整回归测试及生产打包。当前版本有 169 项自动化测试。
 
 ## 许可证
 

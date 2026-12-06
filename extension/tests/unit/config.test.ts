@@ -29,6 +29,28 @@ describe('config', () => {
     expect(config.providers).toEqual([]);
   });
 
+  it('keeps floating controls visible for old configs and recovers damaged position fields', async () => {
+    store['glean-config'] = { targetLang: 'en', theme: 'dark' };
+    expect(await getConfig()).toMatchObject({ targetLang: 'en', theme: 'dark', showFloatingButton: true, floatingButtonPosition: null });
+    store['glean-config'] = { targetLang: 'en', showFloatingButton: 'false', floatingButtonPosition: { x: 0.5, y: Infinity } };
+    expect(await getConfig()).toMatchObject({ targetLang: 'en', showFloatingButton: true, floatingButtonPosition: null });
+    await setConfig({ showFloatingButton: false, floatingButtonPosition: { x: 0.25, y: 1 } });
+    expect(await getConfig()).toMatchObject({ showFloatingButton: false, floatingButtonPosition: { x: 0.25, y: 1 } });
+    await setConfig({ floatingButtonPosition: null });
+    expect(await getConfig()).toMatchObject({ showFloatingButton: false, floatingButtonPosition: null });
+  });
+
+  it('rejects invalid floating settings without persisting them or blocking later writes', async () => {
+    await setConfig({ floatingButtonPosition: { x: 0.2, y: 0.8 } });
+    await expect(setConfig({ showFloatingButton: 0 as any })).rejects.toThrow('开关');
+    for (const position of [{ x: -0.1, y: 0 }, { x: 0, y: 1.1 }, { x: NaN, y: 0 }, { x: 0, y: Infinity }, { x: '0.5', y: 0 }, [], undefined]) {
+      await expect(setConfig({ floatingButtonPosition: position as any })).rejects.toThrow('位置');
+    }
+    expect((await getConfig()).floatingButtonPosition).toEqual({ x: 0.2, y: 0.8 });
+    await setConfig({ showFloatingButton: false });
+    expect((await getConfig()).showFloatingButton).toBe(false);
+  });
+
   it('saves and reads partial config', async () => {
     await setConfig({ targetLang: 'en' });
     const config = await getConfig();

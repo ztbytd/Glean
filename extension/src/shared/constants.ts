@@ -7,6 +7,8 @@ export const DEFAULT_CONFIG: UserConfig = {
   maxTextLength: 5000,
   theme: 'system',
   enableAnimation: true,
+  showFloatingButton: true,
+  floatingButtonPosition: null,
   enableCache: true,
   cacheTTLHours: 24,
 };

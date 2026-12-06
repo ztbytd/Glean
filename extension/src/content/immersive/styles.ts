@@ -38,10 +38,15 @@ export const FLOATING_BUTTON_CSS = `
   all: initial;
 }
 
-.glean-fab {
+.glean-floating-widget {
   position: fixed;
-  bottom: 32px;
-  right: 32px;
+  z-index: 2147483646;
+  display: flex;
+  max-width: calc(100vw - 16px);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.glean-fab {
   width: 48px;
   height: 48px;
   box-sizing: border-box;
@@ -49,20 +54,41 @@ export const FLOATING_BUTTON_CSS = `
   background: #ffffff;
   border: 1px solid rgba(15, 23, 42, 0.12);
   padding: 0;
-  cursor: pointer;
+  cursor: grab;
+  touch-action: none;
   display: flex;
   align-items: center;
   justify-content: center;
   box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
-  z-index: 2147483646;
   transition: transform 0.16s, box-shadow 0.16s, background 0.16s;
   user-select: none;
 }
 
 .glean-fab:hover {
-  transform: translateY(-1px);
   background: #f8fafc;
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
+}
+
+.is-dragging .glean-fab, .is-dragging .glean-drag-handle { cursor: grabbing; }
+.glean-fab-hide {
+  position: absolute; top: -5px; right: -5px;
+  width: 20px; height: 20px; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid #d1d5db; border-radius: 50%;
+  background: #fff; color: #64748b; cursor: pointer;
+  font: 16px/1 system-ui; opacity: 0; pointer-events: none;
+  transition: opacity 0.15s;
+}
+.glean-fab-hide[hidden], .glean-floating-status[hidden] { display: none; }
+.glean-floating-widget:hover .glean-fab-hide, .glean-floating-widget:focus-within .glean-fab-hide {
+  opacity: 1; pointer-events: auto;
+}
+@media (hover: none) { .glean-fab-hide { opacity: 1; pointer-events: auto; } }
+.glean-floating-status {
+  position: absolute; width: max-content; max-width: min(260px, calc(100vw - 16px));
+  box-sizing: border-box; padding: 7px 10px; border-radius: 8px;
+  background: #fff; color: #b91c1c; border: 1px solid #fecaca;
+  box-shadow: 0 2px 10px rgba(0,0,0,.12); font-size: 12px;
 }
 
 .glean-fab-icon {
@@ -74,6 +100,8 @@ export const FLOATING_BUTTON_CSS = `
 }
 
 @media (prefers-color-scheme: dark) {
+  .glean-fab-hide { background: #25252b; color: #d1d5db; border-color: #4b5563; }
+  .glean-floating-status { background: #25252b; color: #fca5a5; border-color: #7f1d1d; }
   .glean-fab {
     background: #25252b;
     border-color: rgba(255, 255, 255, 0.14);
@@ -87,9 +115,6 @@ export const FLOATING_BUTTON_CSS = `
 }
 
 .glean-control-bar {
-  position: fixed;
-  bottom: 32px;
-  right: 32px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -100,13 +125,21 @@ export const FLOATING_BUTTON_CSS = `
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   font-size: 13px;
   box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
-  z-index: 2147483646;
   user-select: none;
+  box-sizing: border-box;
+  max-width: calc(100vw - 16px);
+}
+
+.glean-drag-handle {
+  padding: 0; border: 0; background: none; color: rgba(255,255,255,.8);
+  font: 18px/1 system-ui; cursor: grab; touch-action: none; flex-shrink: 0;
 }
 
 .glean-progress-text {
   white-space: nowrap;
-  min-width: 80px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .glean-progress-bar-bg {
@@ -115,6 +148,7 @@ export const FLOATING_BUTTON_CSS = `
   background: rgba(255, 255, 255, 0.3);
   border-radius: 2px;
   overflow: hidden;
+  flex-shrink: 1;
 }
 
 .glean-progress-bar-fill {
@@ -125,6 +159,9 @@ export const FLOATING_BUTTON_CSS = `
 }
 
 .glean-ctrl-btn {
+  flex-shrink: 0;
+  padding: 0;
+  white-space: nowrap;
   background: rgba(255, 255, 255, 0.2);
   border: none;
   color: #fff;

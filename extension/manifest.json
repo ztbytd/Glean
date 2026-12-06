@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Glean 翻译",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "AI 驱动的网页翻译与生词本插件",
   "permissions": [
     "storage",

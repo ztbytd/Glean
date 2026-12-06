@@ -133,6 +133,41 @@ describe('settings feedback and validation', () => {
     save.mockRejectedValueOnce(new Error('failed')); select.value = 'light'; select.dispatchEvent(new Event('change')); await flush();
     expect(select.value).toBe('dark'); expect(document.documentElement.dataset.theme).toBe('dark');
   });
+  it('saves floating visibility and resets position without changing visibility', async () => {
+    const config = { ...structuredClone(DEFAULT_CONFIG), floatingButtonPosition: { x: 0.25, y: 0.75 } };
+    const save = vi.fn(async (_partial: Partial<UserConfig>) => {}); renderAppear(root, config, save);
+    const toggle = root.querySelector<HTMLButtonElement>('#toggle-floating-button')!;
+    await click(toggle);
+    expect(save).toHaveBeenLastCalledWith({ showFloatingButton: false });
+    expect(config.showFloatingButton).toBe(false);
+    expect(toggle.getAttribute('aria-checked')).toBe('false');
+    await click(root.querySelector('#reset-floating-position'));
+    expect(save).toHaveBeenLastCalledWith({ floatingButtonPosition: null });
+    expect(config.floatingButtonPosition).toBeNull();
+    expect(config.showFloatingButton).toBe(false);
+    await click(toggle);
+    expect(config.showFloatingButton).toBe(true);
+    expect(toggle.getAttribute('aria-checked')).toBe('true');
+  });
+  it('retains floating visibility and position after a failed save and allows retry', async () => {
+    const position = { x: 0.25, y: 0.75 };
+    const config = { ...structuredClone(DEFAULT_CONFIG), floatingButtonPosition: position };
+    const save = vi.fn(async (_partial: Partial<UserConfig>) => { throw new Error('保存失败'); }); renderAppear(root, config, save);
+    const toggle = root.querySelector<HTMLButtonElement>('#toggle-floating-button')!;
+    const reset = root.querySelector<HTMLButtonElement>('#reset-floating-position')!;
+    await click(toggle);
+    expect(config.showFloatingButton).toBe(true);
+    expect(toggle.getAttribute('aria-checked')).toBe('true');
+    expect(toggle.disabled).toBe(false);
+    expect(root.querySelector('.page-error')!.textContent).toContain('保存失败');
+    await click(reset);
+    expect(config.floatingButtonPosition).toEqual(position);
+    expect(reset.disabled).toBe(false);
+    save.mockResolvedValueOnce(undefined);
+    await click(toggle);
+    expect(config.showFloatingButton).toBe(false);
+    expect(root.querySelector('.page-error')).toBeNull();
+  });
   it('shows a cache clear error instead of a success message', async () => {
     vi.stubGlobal('chrome', { runtime: { sendMessage: vi.fn(async message => message.type === 'CLEAR_CACHE' ? { success: false, error: 'clear failed' } : { success: true, data: message.type === 'GET_WORDS' ? [] : {} }) } });
     await renderStats(root); await click(root.querySelector('#btn-clear-cache'));
