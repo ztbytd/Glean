@@ -2,6 +2,10 @@
 
 # Glean 翻译
 
+**简体中文** | [English](README.en.md)
+
+[更新记录](CHANGELOG.md) · [English changelog](CHANGELOG.en.md) · [许可证 / License](LICENSE) · [许可证中文译文](LICENSE.zh-CN.md)
+
 Glean 是一个 Chrome Manifest V3 扩展，将网页翻译、词义解读和生词复习放在一起。当前版本为 **1.0.3**。
 
 ## 安装与更新
@@ -17,7 +21,7 @@ Glean 是一个 Chrome Manifest V3 扩展，将网页翻译、词义解读和生
 
 ## 配置 AI 接口
 
-打开「AI 接口」，填写名称、接口地址和模型 ID。需要鉴权的服务填写 API Key；无需鉴权的本地服务可留空。点击「测试连接」检查实际翻译能力，点击「保存」保存配置。
+打开「AI 接口」，填写名称、接口地址和模型 ID。需要鉴权的服务填写 API Key；无需鉴权的本地服务可留空。点击「测试连接」检查接口连接与流式响应，点击「保存」保存配置。
 
 接口地址可使用服务提供的 API 根地址、带 `/v1` 的地址或完整 `/chat/completions` 地址。例如：
 
@@ -50,7 +54,7 @@ Glean 是一个 Chrome Manifest V3 扩展，将网页翻译、词义解读和生
 
 ## 生词与复习
 
-生词本支持搜索、删除和薄弱词筛选。复习每轮最多选取 15 个到期词，根据可用词条选择选择、反向选择、填空或拼写题。
+生词本支持搜索、删除和薄弱词筛选。复习每轮最多选取 15 个到期词，根据可用词条安排选择词义、反向选择、填空或拼写题。
 
 每个词首次作答会保存掌握情况；答错会重置复习间隔，之后的重试用于巩固，不重复增加长期熟练度。完成页只统计本轮实际练习的词。保存失败时保留当前状态并提供重试。
 
@@ -62,7 +66,7 @@ Glean 是一个 Chrome Manifest V3 扩展，将网页翻译、词义解读和生
 
 ## 从源码构建
 
-使用 Node.js 24 LTS、pnpm 9 或更新版本。克隆源码后执行：
+使用 Node.js 24 LTS 和 pnpm 11.25.0，与 GitHub Actions 的构建环境一致。克隆源码后执行：
 
 ```powershell
 git clone https://github.com/ztbytd/Glean.git
@@ -94,4 +98,4 @@ GitHub Actions 在每次推送到 main 和 Pull Request 中运行完整回归测
 
 ## 许可证
 
-MIT
+[MIT 英文原文](LICENSE) · [中文译文](LICENSE.zh-CN.md)
