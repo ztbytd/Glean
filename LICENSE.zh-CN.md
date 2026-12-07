@@ -1,6 +1,6 @@
 # MIT 许可证（中文译文）
 
-**简体中文** | [English original](LICENSE)
+[English original](LICENSE) | **简体中文**
 
 版权所有 (c) 2026 Glean contributors
 
@@ -10,4 +10,4 @@
 
 本软件按“原样”提供，不附带任何明示或默示的保证，包括但不限于适销性、特定用途适用性和不侵权的保证。对于因本软件、对本软件的使用或其他处理而产生或与之相关的任何索赔、损害或其他责任，无论其依据为合同、侵权或其他法律依据，作者或版权持有人在任何情况下均不承担责任。
 
-[项目说明（简体中文）](README.md) · [Project README (English)](README.en.md)
+[Project README (English)](README.md) · [项目说明（简体中文）](README.zh-CN.md)
